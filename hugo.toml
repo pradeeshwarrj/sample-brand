@@ -1,0 +1,44 @@
+# ------------------------------------------------------------
+#  Site settings. The only lines you normally change are marked ★
+# ------------------------------------------------------------
+
+# ★ Your permanent address (GitHub Pages address of this repository).
+baseURL = "https://pradeeshwarrj.github.io/sample-brand/"
+
+# ★ Brand name shown in the header, footer and browser tab
+title = "Sample brand"
+
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term", "RSS"]
+
+[params]
+  # ★ Short line under the brand name on the home page
+  tagline = "Scan, listen, learn."
+  # ★ Link to the shop where the bookmarks are sold (Etsy, Instagram, Shopify...)
+  shopURL = "https://www.instagram.com/"
+  # ★ Contact email shown on the About page
+  email = "hello@example.com"
+  # Optional: GoatCounter analytics code, e.g. "yourbrand" for yourbrand.goatcounter.com
+  goatcounter = ""
+
+[languages]
+  [languages.en]
+    languageName = "English"
+    weight = 1
+  [languages.hi]
+    languageName = "हिन्दी"
+    weight = 2
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+[imaging]
+  quality = 78
+  resampleFilter = "Lanczos"
+
+[outputs]
+  home = ["HTML"]
+  section = ["HTML"]
+  page = ["HTML"]

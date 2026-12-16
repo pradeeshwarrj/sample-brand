@@ -1,0 +1,6 @@
+{{- /* Builds a credit line such as "Photo: A. Kumar / iNaturalist, CC BY 4.0" */ -}}
+{{- $parts := slice -}}
+{{- with .creator }}{{ $parts = $parts | append . }}{{ end -}}
+{{- with .credit }}{{ $parts = $parts | append . }}{{ end -}}
+{{- with .licence }}{{ $parts = $parts | append . }}{{ end -}}
+<span class="cred">{{ delimit $parts ", " }}{{ with .source }} · <a href="{{ . }}">source</a>{{ end }}</span>

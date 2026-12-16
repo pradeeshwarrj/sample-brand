@@ -1,0 +1,7 @@
+{{- /* Responsive image from assets. Call with (dict "src" "media/x.jpg" "alt" "..." "sizes" "...") */ -}}
+{{- with resources.Get .src -}}
+  {{- $s := .Resize "480x webp" -}}{{- $m := .Resize "900x webp" -}}{{- $l := .Resize "1400x webp" -}}
+  <img src="{{ $m.RelPermalink }}" srcset="{{ $s.RelPermalink }} 480w, {{ $m.RelPermalink }} 900w, {{ $l.RelPermalink }} 1400w" sizes="{{ $.sizes | default "(max-width: 760px) 100vw, 50vw" }}" width="{{ $m.Width }}" height="{{ $m.Height }}" alt="{{ $.alt }}" loading="{{ $.loading | default "lazy" }}">
+{{- else -}}
+  {{- with $.src }}<!-- missing image: {{ . }} -->{{ end -}}
+{{- end -}}

@@ -1,0 +1,10 @@
+{{- /* Merged species data: a translation only overrides fields it actually fills in; everything else comes from English. */ -}}
+{{- $en := . -}}
+{{- range .AllTranslations }}{{ if eq .Language.Lang "en" }}{{ $en = . }}{{ end }}{{ end -}}
+{{- $d := $en.Params -}}
+{{- if ne . $en -}}
+  {{- range $k, $v := .Params -}}
+    {{- if $v }}{{ $d = merge $d (dict $k $v) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $d -}}

@@ -1,0 +1,11 @@
+{{- /* All species with a short code, in the current language where translated, sorted by code. */ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $en := site -}}{{- range site.Sites }}{{ if eq .Language.Lang "en" }}{{ $en = . }}{{ end }}{{ end -}}
+{{- $out := slice -}}
+{{- range where $en.RegularPages "Section" "species" -}}
+  {{- if .Params.code -}}
+    {{- $p := . -}}{{- range .Translations }}{{ if eq .Language.Lang $lang }}{{ $p = . }}{{ end }}{{ end -}}
+    {{- $out = $out | append (dict "code" .Params.code "title" $p.Title "url" $p.RelPermalink "hero" .Params.hero "group" (.Params.group | default "other") "sci" .Params.scientific "en" . "page" $p) -}}
+  {{- end -}}
+{{- end -}}
+{{- return sort $out "code" -}}

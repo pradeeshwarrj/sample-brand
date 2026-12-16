@@ -1,0 +1,69 @@
+listen: Listen
+listen_lead: Tap play and watch the call draw itself as a spectrogram.
+play: Play
+pause: Pause
+slow: ½× to learn it
+spectro_axis: "time →   pitch: low at the bottom, high at the top (0–8 kHz)"
+about: About this bird
+about_other: About this species
+id_points: How to recognise it
+photos: Photos
+photos_lead: Swipe through. Every picture carries its own credit.
+range: Where and when
+breeding: Breeding
+wintering: Wintering
+migration: On migration
+this_month: This month
+in_month: "In %s:"
+not_now: Mostly out of sight this month.
+map_credit: "Occurrence map: GBIF.org"
+size: How big is it?
+alike: Don't confuse it with
+alike_this: This species
+facts: Did you know?
+facts_lead: Tap a card to turn it over.
+tap: Tap to reveal
+quiz: Quick quiz
+correct: "Correct."
+wrong: "Not quite."
+play_a: Play A
+play_b: Play B
+quiz_done_all: Expert naturalist!
+quiz_done: Try another bookmark
+collection: Stamped into your collection
+collection_lead: Each bookmark you scan adds a stamp. Fill the card to unlock a hidden page.
+saw_one: "I saw one: log it on iNaturalist"
+copy_link: Copy link to share
+copied: Link copied.
+copy_fail: Copy is blocked here; use your browser's share menu.
+learn_more: Read more
+credits: Credits and sources
+reviewed_by: "Reviewed by:"
+sample_note: "Sample page: draft text, placeholder pictures and synthesised calls."
+buy: Get this bookmark
+collect_series: Collect the series
+all_species: All species
+all: All
+home_cta: See the collection
+how_title: How it works
+how1: Scan the QR code on your bookmark.
+how2: Listen to the call, explore photos and the map.
+how3: Collect a stamp for every species you scan.
+newest: Latest bookmarks
+shop: Shop
+about_us: About
+iucn_lc: Least Concern
+iucn_nt: Near Threatened
+iucn_vu: Vulnerable
+iucn_en: Endangered
+iucn_cr: Critically Endangered
+iucn_dd: Data Deficient
+iucn_ne: Not Evaluated
+g_bird: Bird
+g_butterfly: Butterfly or moth
+g_plant: Plant
+g_mammal: Mammal
+g_reptile: Reptile
+g_amphibian: Amphibian
+g_insect: Other insect
+g_other: Other

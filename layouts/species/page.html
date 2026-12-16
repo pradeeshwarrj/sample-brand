@@ -1,0 +1,265 @@
+{{ define "head" }}
+{{ $d := partial "sp.html" . }}
+{{ if $d.gbif_key }}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">{{ end }}
+{{ with $d.hero }}{{ with resources.Get . }}{{ $og := .Resize "1200x webp" }}<meta property="og:image" content="{{ $og.Permalink }}">{{ end }}{{ end }}
+{{ end }}
+
+{{ define "main" }}
+{{ $d := partial "sp.html" . }}
+{{ $lang := site.Language.Lang }}
+{{ $months := slice "Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec" }}
+{{ $mShort := cond (eq $lang "hi") (slice "जन" "फ़र" "मार्च" "अप्रै" "मई" "जून" "जुला" "अग" "सित" "अक्टू" "नव" "दिस") (slice "J" "F" "M" "A" "M" "J" "J" "A" "S" "O" "N" "D") }}
+{{ $mLong := cond (eq $lang "hi") (slice "जनवरी" "फ़रवरी" "मार्च" "अप्रैल" "मई" "जून" "जुलाई" "अगस्त" "सितंबर" "अक्टूबर" "नवंबर" "दिसंबर") (slice "January" "February" "March" "April" "May" "June" "July" "August" "September" "October" "November" "December") }}
+
+<article id="species" data-code="{{ $d.code }}" data-name="{{ .Title }}">
+
+<!-- 1. Hero -->
+<section class="band hero mint">
+  <div class="wrap hgrid">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="sci">{{ $d.scientific }}</p>
+      <p class="fam">{{ $d.family }}{{ with $d.local_names }} · {{ . }}{{ end }}</p>
+      <p class="intro">{{ $d.intro }}</p>
+      <div class="chips">
+        {{ with $d.size }}{{ if .cm }}<span class="chip"><b>{{ .cm }} cm</b> {{ .label | lower }}</span>{{ end }}{{ end }}
+        {{ range $d.quick_facts }}<span class="chip">{{ .value }}</span>{{ end }}
+        {{ with $d.iucn }}<span class="chip iucn {{ lower . }}">{{ i18n (printf "iucn_%s" (lower .)) }}</span>{{ end }}
+        {{ with $d.code }}<span class="chip code">#{{ . }}</span>{{ end }}
+      </div>
+      {{ if $d.sample }}<p class="note">{{ i18n "sample_note" }}</p>{{ end }}
+    </div>
+    {{ with $d.hero }}
+    <figure>
+      <div class="shot">{{ partial "img.html" (dict "src" . "alt" $.Title "loading" "eager") }}</div>
+      {{ with $d.hero_credit }}<span class="cred">{{ . }}</span>{{ end }}
+    </figure>
+    {{ end }}
+  </div>
+</section>
+
+<!-- 2. Listen -->
+{{ with $d.sounds }}
+<section class="band peach" id="listen">
+  <div class="wrap">
+    <h2>{{ i18n "listen" }}</h2>
+    <p class="lead">{{ i18n "listen_lead" }}</p>
+    <div class="player">
+      <div class="spec">
+        <canvas id="cv" width="900" height="300" aria-label="Spectrogram"></canvas>
+        <p class="small">{{ i18n "spectro_axis" }}</p>
+      </div>
+      <div class="ctrl">
+        <button class="play" id="play" data-play="▶ {{ i18n "play" }}" data-pause="❚❚ {{ i18n "pause" }}">▶ {{ i18n "play" }}</button>
+        {{ if gt (len .) 1 }}
+        <div class="seg" role="group" aria-label="Call type">
+          {{ range $i, $s := . }}<button data-sound="{{ $i }}" aria-pressed="{{ eq $i 0 }}">{{ $s.type }}</button>{{ end }}
+        </div>
+        {{ end }}
+        <div class="seg" role="group" aria-label="Speed">
+          <button data-rate="1" aria-pressed="true">1×</button>
+          <button data-rate="0.5" aria-pressed="false">{{ i18n "slow" }}</button>
+        </div>
+        {{ range $i, $s := . }}
+        <div class="sdesc" data-desc="{{ $i }}" {{ if $i }}hidden{{ end }}>
+          <p>{{ $s.description }}</p>
+          {{ partial "credit.html" $s }}
+        </div>
+        {{ end }}
+        {{ range $i, $s := . }}<audio data-audio="{{ $i }}" preload="none" src="{{ partial "media-url.html" $s.file }}"></audio>{{ end }}
+      </div>
+    </div>
+  </div>
+</section>
+{{ end }}
+
+<!-- 3. About -->
+{{ if or .Content $d.id_points }}
+<section class="band" id="about">
+  <div class="wrap cols">
+    <div class="prose">
+      <h2>{{ if eq $d.group "bird" }}{{ i18n "about" }}{{ else }}{{ i18n "about_other" }}{{ end }}</h2>
+      {{ .Content }}
+    </div>
+    {{ with $d.id_points }}
+    <aside class="idbox">
+      <h3>{{ i18n "id_points" }}</h3>
+      <ol>{{ range . }}<li>{{ . }}</li>{{ end }}</ol>
+    </aside>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- 4. Photos -->
+{{ with $d.photos }}
+<section class="band" id="photos">
+  <div class="wrap">
+    <h2>{{ i18n "photos" }}</h2>
+    <p class="lead">{{ i18n "photos_lead" }}</p>
+    <div class="gal" id="gal" tabindex="0">
+      {{ range . }}
+      <figure>
+        {{ partial "img.html" (dict "src" .file "alt" .caption "sizes" "(max-width: 760px) 82vw, 440px") }}
+        <figcaption>{{ .caption }}{{ partial "credit.html" . }}</figcaption>
+      </figure>
+      {{ end }}
+    </div>
+    {{ if gt (len .) 1 }}<div class="navs"><button class="btn-soft" id="gp" aria-label="Previous">←</button><button class="btn-soft" id="gn" aria-label="Next">→</button></div>{{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- 5. Where and when -->
+{{ if or $d.regions $d.gbif_key }}
+<section class="band sky" id="range">
+  <div class="wrap">
+    <h2>{{ i18n "range" }}</h2>
+    {{ with $d.regions_note }}<p class="lead">{{ . }}</p>{{ end }}
+    {{ with $d.regions }}
+    <div class="months"><span></span>{{ range $mShort }}<span>{{ . }}</span>{{ end }}</div>
+    {{ range . }}
+      {{ $r := . }}
+      <div class="row"><b>{{ .name }}</b>
+        {{ range $i, $m := $months }}
+          {{ $c := "" }}{{ $w := "" }}
+          {{ if in ($r.breeding | default slice) $m }}{{ $c = "b" }}{{ $w = i18n "breeding" }}{{ else if in ($r.wintering | default slice) $m }}{{ $c = "w" }}{{ $w = i18n "wintering" }}{{ else if in ($r.migration | default slice) $m }}{{ $c = "m" }}{{ $w = i18n "migration" }}{{ end }}
+          <div class="cell {{ $c }}" data-m="{{ $i }}" data-region="{{ $r.name }}" data-status="{{ $w }}" title="{{ index $mLong $i }}"></div>
+        {{ end }}
+      </div>
+    {{ end }}
+    <div class="key"><span><i class="cell b"></i>{{ i18n "breeding" }}</span><span><i class="cell w"></i>{{ i18n "wintering" }}</span><span><i class="cell m"></i>{{ i18n "migration" }}</span><span><i style="outline:2.5px solid var(--red)"></i>{{ i18n "this_month" }}</span></div>
+    <p class="nowtxt" id="nowtxt" data-months="{{ delimit $mLong "," }}" data-label="{{ i18n "in_month" }}" data-none="{{ i18n "not_now" }}"></p>
+    {{ end }}
+    {{ with $d.gbif_key }}
+    <div id="map" data-taxon="{{ . }}"></div>
+    <p class="small">{{ i18n "map_credit" }}</p>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- 6. Size -->
+{{ with $d.size }}{{ if .cm }}
+{{ $max := .cm }}{{ range .compare }}{{ if gt .cm $max }}{{ $max = .cm }}{{ end }}{{ end }}
+{{ $max = mul $max 1.1 }}
+<section class="band" id="size">
+  <div class="wrap">
+    <h2>{{ i18n "size" }}</h2>
+    {{ $all := slice (dict "name" $.Title "cm" .cm "me" true) }}
+    {{ range .compare }}{{ $all = $all | append (dict "name" .name "cm" .cm) }}{{ end }}
+    <div class="sizes">
+      {{ range sort $all "cm" }}
+      <div class="sz"><span>{{ .name }}</span><div class="bar {{ if .me }}me{{ end }}" style="width:{{ math.Round (div (mul .cm 100.0) $max) }}%">{{ .cm }} cm</div></div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}{{ end }}
+
+<!-- 7. Look-alikes -->
+{{ with $d.lookalikes }}
+<section class="band lilac" id="alike">
+  <div class="wrap">
+    <h2>{{ i18n "alike" }}</h2>
+    {{ with $d.lookalikes_note }}<p class="lead">{{ . }}</p>{{ end }}
+    <div class="cmp">
+      <div class="card me">
+        {{ partial "img.html" (dict "src" $d.hero "alt" $.Title "sizes" "(max-width: 760px) 78vw, 340px") }}
+        <h3>{{ $.Title }}</h3>
+        {{ with $d.id_points }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+      </div>
+      {{ range . }}
+      <div class="card">
+        {{ partial "img.html" (dict "src" .image "alt" .name "sizes" "(max-width: 760px) 78vw, 340px") }}
+        <h3>{{ .name }}</h3>
+        <ul>{{ range .points }}<li>{{ . }}</li>{{ end }}</ul>
+        {{ with .credit }}<span class="cred">{{ . }}</span>{{ end }}
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+<!-- 8. Fun facts -->
+{{ with $d.facts }}
+<section class="band" id="facts">
+  <div class="wrap">
+    <h2>{{ i18n "facts" }}</h2>
+    <p class="lead">{{ i18n "facts_lead" }}</p>
+    <div class="facts">
+      {{ range . }}
+      <button class="flip" aria-pressed="false"><div class="fi"><div class="fs ff"><b>{{ .title }}</b><span class="tap">{{ i18n "tap" }}</span></div><div class="fs fb">{{ .text }}</div></div></button>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+<!-- 9. Quiz -->
+{{ with $d.quiz }}
+<section class="band rose" id="quiz">
+  <div class="wrap">
+    <h2>{{ i18n "quiz" }}</h2>
+    <p class="score" id="score" data-total="{{ len . }}" data-all="{{ i18n "quiz_done_all" }}" data-some="{{ i18n "quiz_done" }}">0 / {{ len . }}</p>
+    {{ range $qi, $q := . }}
+    <div class="q" data-answer="{{ sub (int $q.answer) 1 }}" data-why="{{ $q.why }}" data-ok="{{ i18n "correct" }}" data-no="{{ i18n "wrong" }}">
+      <p>{{ $q.question }}</p>
+      {{ if or $q.sound_a $q.sound_b }}
+      <div class="opts" style="margin-bottom:10px">
+        {{ with $q.sound_a }}<button class="btn-soft" data-qsound="{{ partial "media-url.html" . }}">▶ {{ i18n "play_a" }}</button>{{ end }}
+        {{ with $q.sound_b }}<button class="btn-soft" data-qsound="{{ partial "media-url.html" . }}">▶ {{ i18n "play_b" }}</button>{{ end }}
+      </div>
+      {{ end }}
+      <div class="opts">{{ range $oi, $o := $q.options }}<button data-opt="{{ $oi }}">{{ $o }}</button>{{ end }}</div>
+      <p class="why" aria-live="polite"></p>
+    </div>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- 10. Collection -->
+{{ $all := partial "series.html" . }}
+<section class="band butter" id="collect">
+  <div class="wrap coll">
+    <div>
+      <div class="big" id="cnt">1 / {{ len $all }}</div>
+      <h2>{{ i18n "collection" }}</h2>
+      <p class="lead">{{ i18n "collection_lead" }}</p>
+      <div class="acts">
+        {{ with $d.inaturalist }}<a class="btn btn-main" href="{{ . }}">{{ i18n "saw_one" }}</a>{{ end }}
+        <button class="btn-soft" id="copy" data-ok="{{ i18n "copied" }}" data-fail="{{ i18n "copy_fail" }}">{{ i18n "copy_link" }}</button>
+        {{ with site.Params.shopURL }}<a class="btn btn-soft" href="{{ . }}">{{ i18n "buy" }}</a>{{ end }}
+      </div>
+      <p class="small" id="copied" aria-live="polite"></p>
+    </div>
+    <div class="stamps" id="stamps">
+      {{ range $all }}<a class="st" href="{{ .url }}" data-code="{{ .code }}">{{ .title }}</a>{{ end }}
+    </div>
+  </div>
+</section>
+
+</article>
+{{ end }}
+
+{{ define "credits" }}
+{{ $d := partial "sp.html" . }}
+<h3>{{ i18n "credits" }}</h3>
+<ul>
+  {{ with $d.hero_credit }}<li>{{ . }}</li>{{ end }}
+  {{ range $d.photos }}<li>{{ .caption }}: {{ delimit (slice .creator .licence) ", " }}{{ with .source }} (<a href="{{ . }}">source</a>){{ end }}</li>{{ end }}
+  {{ range $d.sounds }}<li>{{ .type }}: {{ delimit (slice .credit .licence) ", " }}</li>{{ end }}
+  {{ with $d.references }}<li>{{ . }}</li>{{ end }}
+  {{ with $d.reviewer }}<li>{{ i18n "reviewed_by" }} {{ . }}</li>{{ end }}
+</ul>
+{{ with $d.learn_more }}<p class="links"><span>{{ i18n "learn_more" }}:</span>{{ range . }}<a href="{{ .url }}">{{ .name }}</a>{{ end }}</p>{{ end }}
+{{ end }}
+
+{{ define "scripts" }}
+{{ $d := partial "sp.html" . }}
+{{ if $d.gbif_key }}<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>{{ end }}
+{{ $js := resources.Get "js/species.js" | js.Build (dict "minify" true) | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{ end }}

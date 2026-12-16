@@ -1,0 +1,42 @@
+{{ define "main" }}
+{{ $all := partial "series.html" . }}
+<section class="band mint hero">
+  <div class="wrap">
+    <h1>{{ .Title }}</h1>
+    {{ with .Content }}<div class="lead">{{ . }}</div>{{ end }}
+    <p class="big" id="cnt" style="margin-top:12px"></p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    {{ $groups := slice }}{{ range $all }}{{ $groups = $groups | append .group }}{{ end }}{{ $groups = $groups | uniq }}
+    {{ if gt (len $groups) 1 }}
+    <div class="filters" role="group" aria-label="Filter">
+      <button data-g="" aria-pressed="true">{{ i18n "all" }}</button>
+      {{ range $groups }}<button data-g="{{ . }}" aria-pressed="false">{{ i18n (printf "g_%s" .) }}</button>{{ end }}
+    </div>
+    {{ end }}
+    <div class="grid" id="grid">
+      {{ range $all }}
+      <a class="tile" href="{{ .url }}" data-g="{{ .group }}" data-code="{{ .code }}">
+        <span class="badge">✓</span>
+        {{ partial "img.html" (dict "src" .hero "alt" .title "sizes" "(max-width: 600px) 100vw, 260px") }}
+        <div><h3>{{ .title }}</h3><i>{{ .sci }}</i><p class="small">#{{ .code }} · {{ i18n (printf "g_%s" .group) }}</p></div>
+      </a>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+{{ define "scripts" }}
+<script>
+{
+  let got=[];try{got=JSON.parse(localStorage.getItem('bm_collect'))||[]}catch(e){}
+  const tiles=[...document.querySelectorAll('.tile')];
+  tiles.forEach(t=>t.classList.toggle('got',got.includes(t.dataset.code)));
+  document.getElementById('cnt').textContent=tiles.filter(t=>got.includes(t.dataset.code)).length+' / '+tiles.length+' ✓';
+  const fb=[...document.querySelectorAll('.filters button')];
+  fb.forEach(b=>b.addEventListener('click',()=>{fb.forEach(x=>x.setAttribute('aria-pressed',x===b));tiles.forEach(t=>t.hidden=b.dataset.g&&t.dataset.g!==b.dataset.g)}));
+}
+</script>
+{{ end }}

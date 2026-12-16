@@ -1,0 +1,11 @@
+{{- /* For every species with a code, publish /q/CODE/index.html.
+       It opens the page in the reader's saved or phone language, else English. */ -}}
+{{- range partial "series.html" . -}}
+  {{- $en := .en -}}
+  {{- $map := dict -}}
+  {{- range $en.AllTranslations }}{{ $map = merge $map (dict .Language.Lang .RelPermalink) }}{{ end -}}
+  {{- $target := $en.RelPermalink -}}
+  {{- $html := printf `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>%s</title><link rel="canonical" href="%s"><script>(function(){var t=%s,d=%q,p=[];try{var s=JSON.parse(localStorage.getItem('bm_lang'));if(s)p.push(s)}catch(e){}(navigator.languages||[navigator.language||'']).forEach(function(l){p.push(String(l).slice(0,2))});for(var i=0;i<p.length;i++){if(t[p[i]]){d=t[p[i]];break}}location.replace(d+'?src=qr')})()</script><meta http-equiv="refresh" content="1; url=%s"></head><body><p><a href="%s">%s</a></p></body></html>` $en.Title $en.Permalink (jsonify $map) $target $target $target $en.Title -}}
+  {{- $r := resources.FromString (printf "q/%s/index.html" .code) $html -}}
+  {{- $r.Publish -}}
+{{- end -}}

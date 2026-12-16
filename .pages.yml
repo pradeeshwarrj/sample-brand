@@ -1,0 +1,227 @@
+# Pages CMS configuration: this file decides what the web editor shows.
+# Editor: https://app.pagescms.org  (sign in with GitHub and pick this repository)
+
+media:
+  input: assets/media
+  output: media
+
+i18n:
+  default: en
+  locales:
+    - code: en
+      label: English
+    - code: hi
+      label: हिन्दी
+
+settings:
+  content:
+    merge: true
+
+content:
+    merge: true
+
+components:
+  credit_fields:
+    type: object
+    fields:
+      - name: creator
+        label: Creator (photographer or recordist)
+        type: string
+      - name: licence
+        label: Licence
+        type: select
+        description: Only licences that allow use on a commercial site. **Never use NC (non-commercial) media.**
+        options:
+          values: [Own work, Used with permission, CC0, Public domain, CC BY 4.0, CC BY-SA 4.0, CC BY 3.0, CC BY-SA 3.0]
+      - name: source
+        label: Source link (e.g. the iNaturalist or Xeno-canto page)
+        type: string
+
+content:
+  - name: species
+    label: Species
+    icon: butterfly
+    type: collection
+    path: content/species
+    filename: "{primary}/index.md"
+    exclude: [_index.md, _index.hi.md]
+    i18n:
+      scheme: files
+      path: { type: filename, position: suffix, default: omit }
+    view:
+      fields: [title, code, group, draft]
+      primary: title
+      default: { sort: code, order: asc }
+    fields:
+      - { name: title, label: Common name, type: string, required: true }
+      - name: code
+        label: Short code for the QR (never change after printing)
+        type: string
+        description: "One letter for the group plus 3 digits: B = birds, L = butterflies and moths, P = plants, M = mammals, R = reptiles, A = amphibians, I = other insects. Example: **B014**. English page only."
+        pattern: { regex: "^[A-Z][0-9]{3}$", message: "Use one capital letter and three digits, e.g. B014" }
+      - name: group
+        label: Group
+        type: select
+        options:
+          values:
+            - { value: bird, label: Bird }
+            - { value: butterfly, label: Butterfly or moth }
+            - { value: plant, label: Plant }
+            - { value: mammal, label: Mammal }
+            - { value: reptile, label: Reptile }
+            - { value: amphibian, label: Amphibian }
+            - { value: insect, label: Other insect }
+            - { value: other, label: Other }
+      - { name: scientific, label: Scientific name, type: string }
+      - { name: family, label: Family, type: string, description: "e.g. Pittas · Pittidae" }
+      - { name: local_names, label: Local names, type: string }
+      - name: iucn
+        label: IUCN Red List status
+        type: select
+        options:
+          values:
+            - { value: LC, label: Least Concern }
+            - { value: NT, label: Near Threatened }
+            - { value: VU, label: Vulnerable }
+            - { value: EN, label: Endangered }
+            - { value: CR, label: Critically Endangered }
+            - { value: DD, label: Data Deficient }
+            - { value: NE, label: Not Evaluated }
+      - { name: intro, label: Short introduction (2–3 sentences), type: text }
+      - { name: hero, label: Main photo, type: image }
+      - { name: hero_credit, label: Main photo credit line, type: string, description: "e.g. Photo: A. Kumar / iNaturalist, CC BY 4.0" }
+      - name: quick_facts
+        label: Quick facts (chips under the name)
+        type: object
+        list: true
+        fields:
+          - { name: label, type: string, description: "e.g. Weight" }
+          - { name: value, type: string, description: "e.g. 45–65 g" }
+      - name: size
+        label: Size comparison
+        type: object
+        fields:
+          - { name: label, type: string, description: "Length, Wingspan or Height" }
+          - { name: cm, label: Size in cm, type: number }
+          - name: compare
+            label: Compare with
+            type: object
+            list: true
+            fields:
+              - { name: name, type: string }
+              - { name: cm, type: number }
+      - name: sounds
+        label: Sounds (leave empty for silent species)
+        type: object
+        list: true
+        fields:
+          - { name: file, label: Sound file (MP3, 20–60 s), type: file }
+          - { name: type, label: Call type, type: string, description: "e.g. Song, Call, Alarm call" }
+          - { name: description, type: text }
+          - { name: credit, label: Recordist and source, type: string, description: "e.g. Recordist name / xeno-canto XC123456" }
+          - name: licence
+            type: select
+            options:
+              values: [Own work, Used with permission, CC0, Public domain, CC BY 4.0, CC BY-SA 4.0, CC BY 3.0, CC BY-SA 3.0]
+      - name: photos
+        label: Photo gallery
+        type: object
+        list: true
+        fields:
+          - { name: file, label: Photo, type: image }
+          - { name: caption, type: string, description: "e.g. Male, Female, Juvenile, In flight" }
+          - { name: creator, label: Photographer, type: string }
+          - name: licence
+            type: select
+            options:
+              values: [Own work, Used with permission, CC0, Public domain, CC BY 4.0, CC BY-SA 4.0, CC BY 3.0, CC BY-SA 3.0]
+          - { name: source, label: Source link, type: string }
+      - { name: regions_note, label: Where and when (short text), type: text }
+      - name: regions
+        label: Where and when (one row per region)
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Region, type: string }
+          - { name: breeding, label: Breeding months, type: select, options: { multiple: true, values: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec] } }
+          - { name: wintering, label: Wintering months, type: select, options: { multiple: true, values: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec] } }
+          - { name: migration, label: Migration months, type: select, options: { multiple: true, values: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec] } }
+      - { name: gbif_key, label: GBIF taxon key (shows the live map), type: string, description: "The number at the end of the species page on gbif.org, e.g. gbif.org/species/**2492934**" }
+      - name: id_points
+        label: How to recognise it (3 short points)
+        type: string
+        list: true
+      - { name: lookalikes_note, label: Look-alikes intro, type: string }
+      - name: lookalikes
+        label: Look-alike species
+        type: object
+        list: true
+        fields:
+          - { name: name, type: string }
+          - { name: image, type: image }
+          - { name: credit, label: Image credit, type: string }
+          - { name: points, label: Differences, type: string, list: true }
+      - name: facts
+        label: Did you know? (3 fun facts)
+        type: object
+        list: true
+        fields:
+          - { name: title, type: string }
+          - { name: text, type: text }
+      - name: quiz
+        label: Quiz questions
+        type: object
+        list: true
+        fields:
+          - { name: question, type: string }
+          - { name: sound_a, label: Optional sound A, type: file }
+          - { name: sound_b, label: Optional sound B, type: file }
+          - { name: options, label: Answer options, type: string, list: true }
+          - { name: answer, label: Number of the correct option (1 = first), type: number }
+          - { name: why, label: Explanation shown after answering, type: string }
+      - { name: inaturalist, label: iNaturalist species link, type: string }
+      - name: learn_more
+        label: Read more links
+        type: object
+        list: true
+        fields:
+          - { name: name, type: string }
+          - { name: url, type: string }
+      - { name: references, label: Sources used for the text, type: text }
+      - { name: reviewer, label: Expert reviewer, type: string }
+      - { name: sample, label: Show "sample page" note, type: boolean }
+      - { name: draft, label: Draft (hidden from the live site), type: boolean, default: true }
+      - { name: body, label: Description (identification, behaviour, habitat), type: rich-text }
+
+  - name: pages
+    label: Brand pages
+    icon: file
+    type: collection
+    path: content
+    filename: "{primary}.md"
+    subfolders: false
+    exclude: [_index.md, _index.hi.md, qr-codes.md]
+    i18n:
+      scheme: files
+      path: { type: filename, position: suffix, default: omit }
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: body, type: rich-text }
+
+  - name: home
+    label: Home page text
+    icon: home
+    type: file
+    path: content/_index.md
+    i18n:
+      scheme: files
+      path: { type: filename, position: suffix, default: omit }
+    fields:
+      - { name: title, type: string }
+      - { name: body, type: rich-text }
+
+  - name: settings
+    label: Site settings
+    icon: settings
+    type: file
+    path: hugo.toml

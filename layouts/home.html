@@ -1,0 +1,38 @@
+{{ define "main" }}
+{{ $all := partial "series.html" . }}
+<section class="band mint hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1>{{ site.Title }}</h1>
+      <p class="sci" style="font-style:normal">{{ site.Params.tagline }}</p>
+      <div class="intro">{{ .Content }}</div>
+      <div class="acts">
+        {{ with site.GetPage "/species" }}<a class="btn btn-main" href="{{ .RelPermalink }}">{{ i18n "home_cta" }}</a>{{ end }}
+        {{ with site.Params.shopURL }}<a class="btn btn-soft" href="{{ . }}">{{ i18n "shop" }}</a>{{ end }}
+      </div>
+    </div>
+    {{ with index $all 0 }}<figure><div class="shot">{{ partial "img.html" (dict "src" .hero "alt" .title "loading" "eager") }}</div></figure>{{ end }}
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2>{{ i18n "how_title" }}</h2>
+    <div class="how"><div>{{ i18n "how1" }}</div><div>{{ i18n "how2" }}</div><div>{{ i18n "how3" }}</div></div>
+  </div>
+</section>
+<section class="band peach">
+  <div class="wrap">
+    <h2>{{ i18n "newest" }}</h2>
+    <div class="grid">
+      {{ range first 6 (sort $all "code" "desc") }}
+      <a class="tile" href="{{ .url }}">
+        {{ partial "img.html" (dict "src" .hero "alt" .title "sizes" "(max-width: 600px) 100vw, 260px") }}
+        <div><h3>{{ .title }}</h3><i>{{ .sci }}</i></div>
+      </a>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{- /* Build the permanent QR short links /q/CODE/ once, from the English site. */ -}}
+{{ if eq site.Language.Lang "en" }}{{ partial "qr-redirects.html" . }}{{ end }}
+{{ end }}

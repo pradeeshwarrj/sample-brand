@@ -1,0 +1,2 @@
+{{- $u := "" -}}{{- with . }}{{ with resources.Get . }}{{ $u = .RelPermalink }}{{ end }}{{ end -}}
+{{- return $u -}}

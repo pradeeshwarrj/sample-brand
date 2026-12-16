@@ -1,0 +1,7 @@
+{{ define "main" }}
+<section class="band mint hero"><div class="wrap"><h1>{{ .Title }}</h1></div></section>
+<section class="band"><div class="wrap prose">{{ .Content }}
+{{ if eq .Params.page_type "shop" }}{{ with site.Params.shopURL }}<p><a class="btn btn-main" href="{{ . }}">{{ i18n "shop" }} →</a></p>{{ end }}{{ end }}
+{{ if eq .Params.page_type "about" }}{{ with site.Params.email }}<p>{{ . }}</p>{{ end }}{{ end }}
+</div></section>
+{{ end }}
